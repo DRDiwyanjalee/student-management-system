@@ -1,0 +1,37 @@
+
+server:
+  port: 8080
+
+spring:
+  application:
+    name: demo
+
+  datasource:
+    url: "jdbc:postgresql://${DB_HOST:localhost}:5432/${DB_NAME:ousl_db}?sslmode=${DB_SSL_MODE:disable}"
+    username: ${DB_USER:postgres}
+    password: ${DB_PASS}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+  endpoint:
+    health:
+      show-details: always
+
+info:
+  app:
+    name: Student Management Service
+    description: Student Management REST API
+    version: 1.0.0
