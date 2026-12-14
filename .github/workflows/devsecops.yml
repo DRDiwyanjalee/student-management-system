@@ -50,7 +50,6 @@ jobs:
           image-ref: student-management-api:${{ github.sha }}
           format: table
           exit-code: '1'
-          vuln-type: os, library
           severity: CRITICAL
 
       - name: Check GitHub OIDC Claims
