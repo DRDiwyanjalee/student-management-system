@@ -36,7 +36,7 @@ jobs:
 
       - name: SonarCloud Analysis and Quality Gate
         run: >
-          mvn -B sonar:sonar
+          mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.5.0.6356:sonar
           -Dsonar.organization=${{ steps.sonar-auth.outputs.organization }}
           -Dsonar.projectKey=${{ steps.sonar-auth.outputs.project-key }}
           -Dsonar.qualitygate.wait=true
