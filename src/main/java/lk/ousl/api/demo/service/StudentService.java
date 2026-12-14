@@ -1,6 +1,8 @@
 
 package lk.ousl.api.demo.service;
 
+import lk.ousl.api.demo.dto.StudentRequestDTO;
+import lk.ousl.api.demo.dto.StudentResponseDTO;
 import lk.ousl.api.demo.model.Student;
 import lk.ousl.api.demo.repository.StudentRepository;
 
@@ -8,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -19,72 +22,104 @@ public class StudentService {
         this.repository = repository;
     }
 
-    public List<Student> getAllStudents() {
-        return repository.findAll();
+    public List<StudentResponseDTO> getAllStudents() {
+        return repository.findAll()
+                .stream()
+                .map(this::convertToResponseDTO)
+                .toList();
     }
 
-    public Student getStudentById(Long id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Student not found"
-                ));
+    public StudentResponseDTO getStudentById(Long id) {
+        Student student = findStudent(id);
+        return convertToResponseDTO(student);
     }
 
-    public Student createStudent(Student student) {
+    public StudentResponseDTO createStudent(StudentRequestDTO request) {
 
-        if (repository.existsByStudentId(student.getStudentId())) {
+        if (repository.existsByStudentId(request.getStudentId())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Student ID already exists"
-            );
+                    "Student ID already exists");
         }
 
-        if (repository.existsByEmail(student.getEmail())) {
+        if (repository.existsByEmail(request.getEmail())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Email already exists"
-            );
+                    "Email already exists");
         }
 
-        return repository.save(student);
+        Student student = new Student();
+
+        student.setStudentId(request.getStudentId());
+        student.setFirstName(request.getFirstName());
+        student.setLastName(request.getLastName());
+        student.setEmail(request.getEmail());
+        student.setPhone(request.getPhone());
+        student.setCourse(request.getCourse());
+        student.setEnrollmentDate(LocalDate.now());
+
+        Student savedStudent = repository.save(student);
+
+        return convertToResponseDTO(savedStudent);
     }
 
-    public Student updateStudent(Long id, Student updatedStudent) {
+    public StudentResponseDTO updateStudent(
+            Long id,
+            StudentRequestDTO request) {
 
-        Student existingStudent = getStudentById(id);
+        Student existingStudent = findStudent(id);
 
         if (!existingStudent.getStudentId()
-                .equals(updatedStudent.getStudentId())
-                && repository.existsByStudentId(updatedStudent.getStudentId())) {
+                .equals(request.getStudentId())
+                && repository.existsByStudentId(request.getStudentId())) {
+
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Student ID already exists"
-            );
+                    "Student ID already exists");
         }
 
         if (!existingStudent.getEmail()
-                .equals(updatedStudent.getEmail())
-                && repository.existsByEmail(updatedStudent.getEmail())) {
+                .equals(request.getEmail())
+                && repository.existsByEmail(request.getEmail())) {
+
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Email already exists"
-            );
+                    "Email already exists");
         }
 
-        existingStudent.setStudentId(updatedStudent.getStudentId());
-        existingStudent.setFirstName(updatedStudent.getFirstName());
-        existingStudent.setLastName(updatedStudent.getLastName());
-        existingStudent.setEmail(updatedStudent.getEmail());
-        existingStudent.setPhone(updatedStudent.getPhone());
-        existingStudent.setCourse(updatedStudent.getCourse());
-        existingStudent.setEnrollmentDate(updatedStudent.getEnrollmentDate());
+        existingStudent.setStudentId(request.getStudentId());
+        existingStudent.setFirstName(request.getFirstName());
+        existingStudent.setLastName(request.getLastName());
+        existingStudent.setEmail(request.getEmail());
+        existingStudent.setPhone(request.getPhone());
+        existingStudent.setCourse(request.getCourse());
 
-        return repository.save(existingStudent);
+        Student updatedStudent = repository.save(existingStudent);
+
+        return convertToResponseDTO(updatedStudent);
     }
 
     public void deleteStudent(Long id) {
-        Student student = getStudentById(id);
+        Student student = findStudent(id);
         repository.delete(student);
+    }
+
+    private Student findStudent(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Student not found"));
+    }
+
+    private StudentResponseDTO convertToResponseDTO(Student student) {
+        return new StudentResponseDTO(
+                student.getId(),
+                student.getStudentId(),
+                student.getFirstName(),
+                student.getLastName(),
+                student.getEmail(),
+                student.getPhone(),
+                student.getCourse(),
+                student.getEnrollmentDate());
     }
 }

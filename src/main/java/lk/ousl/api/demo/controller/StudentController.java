@@ -1,7 +1,8 @@
 
 package lk.ousl.api.demo.controller;
 
-import lk.ousl.api.demo.model.Student;
+import lk.ousl.api.demo.dto.StudentRequestDTO;
+import lk.ousl.api.demo.dto.StudentResponseDTO;
 import lk.ousl.api.demo.service.StudentService;
 
 import jakarta.validation.Valid;
@@ -23,25 +24,25 @@ public class StudentController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Student createStudent(
-            @Valid @RequestBody Student student) {
+    public StudentResponseDTO createStudent(
+            @Valid @RequestBody StudentRequestDTO student) {
         return studentService.createStudent(student);
     }
 
     @GetMapping
-    public List<Student> getAllStudents() {
+    public List<StudentResponseDTO> getAllStudents() {
         return studentService.getAllStudents();
     }
 
     @GetMapping("/{id}")
-    public Student getStudentById(@PathVariable Long id) {
+    public StudentResponseDTO getStudentById(@PathVariable Long id) {
         return studentService.getStudentById(id);
     }
 
     @PutMapping("/{id}")
-    public Student updateStudent(
+    public StudentResponseDTO updateStudent(
             @PathVariable Long id,
-            @Valid @RequestBody Student student) {
+            @Valid @RequestBody StudentRequestDTO student) {
         return studentService.updateStudent(id, student);
     }
 
