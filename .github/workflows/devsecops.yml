@@ -53,7 +53,7 @@ jobs:
           vuln-type: os,library
           severity: CRITICAL
 
-            - name: Check GitHub OIDC Claims
+      - name: Check GitHub OIDC Claims
         shell: bash
         run: |
           TOKEN=$(curl -sS \
