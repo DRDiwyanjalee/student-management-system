@@ -31,7 +31,7 @@ jobs:
         run: mvn -B clean verify
 
       - name: Authenticate to SonarCloud
-        uses: SonarSource/sonarqube-auth-action@v1
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1
         id: sonar-auth
 
       - name: SonarCloud Analysis and Quality Gate
