@@ -62,6 +62,8 @@ jobs:
       
       - name: Login to Amazon ECR
         uses: aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47 # v2
+        env:
+          AWS_REGION: ap-southeast-2
 
       - name: Tag Docker Image
         run: |
