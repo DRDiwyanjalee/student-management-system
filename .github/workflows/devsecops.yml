@@ -50,7 +50,7 @@ jobs:
           image-ref: student-management-api:${{ github.sha }}
           format: table
           exit-code: '1'
-          vuln-type: os,library
+          vuln-type: os, library
           severity: CRITICAL
 
       - name: Check GitHub OIDC Claims
@@ -60,6 +60,19 @@ jobs:
             -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" \
             | jq -r '.value')
+      
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47 # v2
+
+      - name: Tag Docker Image
+        run: |
+          docker tag student-management-api:${{ github.sha }} \
+            758862546543.dkr.ecr.ap-southeast-2.amazonaws.com/student-management-api:${{ github.sha }}
+
+      - name: Push Docker Image to ECR
+        run: |
+          docker push 758862546543.dkr.ecr.ap-southeast-2.amazonaws.com/student-management-api:${{ github.sha }}
+
 
           python3 -c "import sys, json, base64; p=sys.stdin.read().split('.')[1]; p += '=' * (-len(p) % 4); d=json.loads(base64.urlsafe_b64decode(p)); print(json.dumps({k:d.get(k) for k in ['iss','aud','sub']}, indent=2))" <<< "$TOKEN"
 
