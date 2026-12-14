@@ -61,8 +61,7 @@ jobs:
             "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" \
             | jq -r '.value')
 
-          echo "$TOKEN" | cut -d '.' -f2 | \
-            base64 -d 2>/dev/null | jq '{iss, aud, sub}'
+          python3 -c "import sys, json, base64; p=sys.stdin.read().split('.')[1]; p += '=' * (-len(p) % 4); d=json.loads(base64.urlsafe_b64decode(p)); print(json.dumps({k:d.get(k) for k in ['iss','aud','sub']}, indent=2))" <<< "$TOKEN"
 
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
